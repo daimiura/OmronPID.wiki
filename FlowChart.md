@@ -21,6 +21,9 @@ If the desired number of data points has been reached, the flow calculates the m
 If there is a temperature change, a safety signal is emitted. Otherwise, a danger signal is emitted.
 After emitting the safety or danger signal, the data is cleared.
 The process ends at the "END" node.
+Note that the flowchart includes looping behavior to gather the desired number of data points before calculating the moving average. The loop continues until the desired number of data points is reached, and then the flow proceeds to the calculation and subsequent decision points.
+In addition, note that each time the temperature data is collected, a conditional branch is performed to determine if the MV has reached the upper limit or if the temperature is in the ignore range.
+In other words, once either of the above conditions is met during TempChangeCheck data collection, this method initializes the data and sends out a Safety signal.
 ```mermaid
 flowchart LR
     s("START") --> get["Get SV\nand Temperature"] --> ignore{"is out\nof ignore Range?"}

@@ -1,14 +1,25 @@
 # Algorithm of OmronPID
+Here we introduce the OmronPID algorithm: the OmronPID program has Communication, DataSummary and Safety classes for each function. There is also a QCustuomPlot class for plotting graphs and classes for dialogs, and a class for notify. Since these classes are related to the provided and GUI, so they are not described here.
+- **Communication class**
+The Communication class is a data access object with methods to ModBus connection to E5CC and member variables such as temperature, MV, and SV. It has an internal timer and automatically accesses E5CC every 3 seconds to obtain temperature and other information.
+- **DataSummary class**
+The DataSummary class is also an object with member variables such as temperature, MV, and SV. This class does not communicate with the E5CC. This is a data transfer object that references member variables of the Communication class. In addition to variables, this class has a method to save data as a log. GUI refers to the values of member variables of this class.
+- **Safety class**
+The Safety class has a method to get information such as temperature from the DataSummary class at specified intervals and check whether the equipment is working correctly.
+
+First, the relationship between the Communication and DataSummary classes is introduced. Then, the algorithm for the Safety class is presented.
+
+
 
 ## Communication adn DataSummary class
 ### Seaquence Diagram for Communication and DataSummary
 The sequence diagram illustrates the recurring update process performed by an instance of the "Communication" class every 3 seconds. It shows the interaction between the "Communication" and "DataSummary" classes, where the "DataSummary" object requests and receives the updated member variables from the "Communication" object, enabling it to update its own internal state accordingly.
 
-An instance of the "Communication" class updates its member variables in a recurring process that occurs every 3 seconds. This update ensures that the member variables reflect the current state of the object.
+An instance of the "Communication" class updates its member variables in a systematic process that occurs every 3 seconds. This update ensures that the member variables reflect the object's current state.
 Once the member variables are updated, the "Communication" object notifies an instance of the "DataSummary" class about the update. This notification informs the "DataSummary" object that there has been a change in the member variables of the "Communication" object.
 Following the notification, the "DataSummary" object requests the member variables from the "Communication" object by calling the "Get variables" method. This method allows the "DataSummary" object to retrieve the updated member variables from the "Communication" object.
 In response to the request, the "Communication" object returns the member variables to the "DataSummary" object. 
-Once the "DataSummary" object receives the member variables, it sets the received data to its own member variables. This step allows the "DataSummary" object to update its internal state with the updated information.
+Once the "DataSummary" object receives the member variables, it sets the received data to its member variables. This step allows the "DataSummary" object to update its internal state with the updated information.
 
 ```mermaid
 sequenceDiagram
@@ -55,7 +66,7 @@ Note that the flowchart includes looping behavior to gather the desired number o
 In addition, note that each time the temperature data is collected, a conditional branch is performed to determine if the MV has reached the upper limit or if the temperature is in the ignore range.
 In other words, once either of the above conditions is met during TempChangeCheck data collection, this method initializes the data and sends out a Safety signal.
 ```mermaid
-flowchart LR
+flowchart TD
     s("START") --> get["Get SV\nand Temperature"] --> ignore{"is out\nof ignore Range?"}
     ignore -->|Yes| MVCheck{"is MV upper?"}
     ignore -->|No| safety["emit safety signal"] --> dataclear("Data Clear") 

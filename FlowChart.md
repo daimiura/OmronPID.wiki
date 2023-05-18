@@ -1,5 +1,35 @@
-# Flow Chart for Safety methods
-## Brief
+# Algorithm of OmronPID
+
+## Communication adn DataSummary class
+### Seaquence Diagram for Communication and DataSummary
+The sequence diagram illustrates the recurring update process performed by an instance of the "Communication" class every 3 seconds. It shows the interaction between the "Communication" and "DataSummary" classes, where the "DataSummary" object requests and receives the updated member variables from the "Communication" object, enabling it to update its own internal state accordingly.
+
+An instance of the "Communication" class updates its member variables in a recurring process that occurs every 3 seconds. This update ensures that the member variables reflect the current state of the object.
+Once the member variables are updated, the "Communication" object notifies an instance of the "DataSummary" class about the update. This notification informs the "DataSummary" object that there has been a change in the member variables of the "Communication" object.
+Following the notification, the "DataSummary" object requests the member variables from the "Communication" object by calling the "Get variables" method. This method allows the "DataSummary" object to retrieve the updated member variables from the "Communication" object.
+In response to the request, the "Communication" object returns the member variables to the "DataSummary" object. 
+Once the "DataSummary" object receives the member variables, it sets the received data to its own member variables. This step allows the "DataSummary" object to update its internal state with the updated information.
+
+```mermaid
+sequenceDiagram
+    participant Communication
+    participant DataSummary
+
+    loop every 3 seconds
+        activate Communication
+        Communication->>Communication: Update member variables
+        Communication->>DataSummary: Notify update
+    end
+        deactivate Communication
+        activate DataSummary
+        DataSummary->>Communication: Get variables
+        Communication-->>DataSummary: Return member variables
+        DataSummary->> DataSummary:Set received data to member variables.
+        deactivate DataSummary
+```
+
+## Safety
+### Brief
 The flowchart begins with a starting point and moves to the next step of getting data. From there, it goes to a decision point to check if a value (referred to as "MV") is higher than a specified threshold. If it is, the flow proceeds to check if there has been a temperature change. If there has been a temperature change, it flows ends. If there hasn't been a temperature change, it triggers an emergency stop action. If the initial value of MV is not higher than the threshold, the flow ends.
 ```mermaid
 flowchart LR
@@ -9,7 +39,7 @@ MVCheck -->|No| e("END")
 TempCheck -->|No, DANGER| quit["Emergency Stop"] --> e
 ```
 
-## TempChangeCheck method
+### TempChangeCheck method
 the flowchart represents a process of gathering temperature data, checking conditions, performing calculations, and emitting safety or danger signals based on the results.
 The process starts at the "START" node.
 Data for SV (Setpoint Value) and temperature is obtained.

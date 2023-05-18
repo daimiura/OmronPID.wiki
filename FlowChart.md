@@ -11,7 +11,7 @@ First, the relationship between the Communication and DataSummary classes is int
 
 
 
-## Communication adn DataSummary class
+## Communication and DataSummary class
 ### Seaquence Diagram for Communication and DataSummary
 The sequence diagram illustrates the recurring update process performed by an instance of the "Communication" class every 3 seconds. It shows the interaction between the "Communication" and "DataSummary" classes, where the "DataSummary" object requests and receives the updated member variables from the "Communication" object, enabling it to update its own internal state accordingly.
 
@@ -38,6 +38,24 @@ sequenceDiagram
         DataSummary->> DataSummary:Set received data to member variables.
         deactivate DataSummary
 ```
+
+### Data logging
+The "DataSummary" logs data at the defined interval and notifies the "MainWindow" about the updates. The "MainWindow" then updates the displayed values and plots based on the new data. The "MainWindow" initiates the process by sending a message to the "DataSummary" to set the interval for data logging. /This message indicates that the "MainWindow" wants to define the time interval for saving data. Upon receiving the message, the "DataSummary" updates the interval and starts the timer. The diagram then enters a loop that repeats every interval. The "DataSummary" saves the data to a DAT file within this loop. This action represents the process of storing data at regular intervals. After saving the data, the "DataSummary" notifies the "MainWindow" about the data update. This notification informs the "MainWindow" that new data has been saved. In response to the notification, the "MainWindow" updates the values to display and plot. The loop repeats, allowing the "DataSummary" to save data at regular intervals and the "MainWindow" to update the display and plots accordingly.
+
+```mermaid
+sequenceDiagram
+    participant MainWindow
+    participant DataSummary
+    
+    MainWindow ->> DataSummary: set interval for data log.
+    DataSummary ->> DataSummary: update interval and timer start.
+    loop every interval 
+        DataSummary->>DataSummary: save data to DAT file.
+        DataSummary->>MainWindow: data updated.
+        MainWindow->> MainWindow: update values to display and plot
+   end
+```
+
 
 ## Safety
 ### Brief

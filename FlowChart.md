@@ -27,16 +27,12 @@ sequenceDiagram
     participant DataSummary
 
     loop every 3 seconds
-        activate Communication
-        Communication->>Communication: Update member variables
-        Communication->>DataSummary: Notify update
+        Communication->>Communication: "Update member variables"
+        Communication->>DataSummary: "Notify update"
     end
-        deactivate Communication
-        activate DataSummary
-        DataSummary->>Communication: Get variables
-        Communication-->>DataSummary: Return member variables
-        DataSummary->> DataSummary:Set received data to member variables.
-        deactivate DataSummary
+        DataSummary->>Communication: "Get variables"
+        Communication-->>DataSummary: "Return member variables"
+        DataSummary->> DataSummary: "Set received data to member variables"
 ```
 
 ### Data logging
@@ -46,13 +42,15 @@ The "DataSummary" logs data at the defined interval and notifies the "MainWindow
 sequenceDiagram
     participant MainWindow
     participant DataSummary
+    participant Communication
     
-    MainWindow ->> DataSummary: set interval for data log.
-    DataSummary ->> DataSummary: update interval and timer start.
+    MainWindow ->> DataSummary: "set interval for data log"
+    DataSummary ->> DataSummary: "update interval and timer start"
     loop every interval 
-        DataSummary->>DataSummary: save data to DAT file.
-        DataSummary->>MainWindow: data updated.
-        MainWindow->> MainWindow: update values to display and plot
+        Note over DataSummary, Communication: "The member variables are updated<br>every 3 seconds<br>by refering Communication class"
+        DataSummary->>DataSummary: "save data to DAT file"
+        DataSummary->>MainWindow: "data updated"
+        MainWindow->> MainWindow: "update values to display and plot"
    end
 ```
 

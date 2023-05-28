@@ -176,4 +176,35 @@ flowchart TD
     dataclear --> e("END")
 ```
 
+The sequence diagram is shown in the following. 
+```mermaid
+sequenceDiagram
+    participant MainWindow
+    participant Safety
+    participant DataSummary
+    participant Communication
+
+    MainWindow->>Safety: "Set parameters<br>(interval,<br>ignore range,<br> threshold etc.)<br>for ttempChangeCheck"
+    Safety->>Safety: "Update the parameters and timer start"
+    Safety->>Safety: "count = 0"
+    loop every interval
+        Safety->>DataSummary:"Get MV and Temperature"
+        DataSummary-->>Safety:"Return MV and Temperature"
+        alt Temperature is out of ignore range
+            alt Current MV is MV upper
+                Safety->>Safety:"Correction Temperature data"
+                Safety->>Safety:"count ++"
+                alt  count is desired data points
+                     Safety->>Safety:"ave = Calcularion Moving average"
+                     alt ave is less than threshold
+                         Safety->>MainWindow:"Danger"
+                         MainWindow->>Communication:"Emegency Stop."
+                         MainWindow->>Safety:"Timer stop"
+                         MainWindow->>Communication:"Timer stop"
+                     end
+                end
+            end 
+        end
+    end
+```
 

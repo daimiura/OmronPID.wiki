@@ -54,9 +54,86 @@ sequenceDiagram
    end
 ```
 
-
 ## Safety
-### Brief
+### Temperature check
+#### Brief 
+The Safety class periodically checks the temperature and monitors whether the maximum permissible temperature is exceeded or a temperature drop has occurred. An emergency stop order is issued if the current temperature is above the maximum permitted temperature or if a temperature drop has occurred above a threshold value. Two types of emergency stop orders are issued when the temperature drops: when the difference from the previous temperature measurement exceeds the threshold value and when the temperature drops continuously for a certain number of times (time). An emergency stop is issued when at least one of these conditions is met. The flowchart is shown below.
+```mermaid
+flowchart TD
+s("START") --> CountIni["Drop count = 0"] --> get["Get Temperature"] --> UpperCheck{"is over upper limmit?"}
+UpperCheck -->|Yes| quit["Emergency Stop"] --> e("END")
+UpperCheck -->|No| DropCheck{"is temperature droped?"}
+DropCheck -->|No|e
+DropCheck -->|Yes| Threshold{"Over threshold?"} -->|Yes| quit
+Threshold{"Over threshold?"} -->|No| Count["Drop count += 1"] --> countCheck{"certain number of times
+< Drop count"}
+countCheck-->|Yes| quit
+countCheck-->|No| get
+
+```
+
+#### Temperature checks for permitted temperature
+The following diagram showcases the flow of actions involved in the temperature monitoring process and the corresponding responses when a dangerous situation is detected. Note that the member variables of DataSumamry (i.e., temperature in this case) are updated every 3 seconds independently of the Safety interval.
+```mermaid
+sequenceDiagram
+    participant MainWindow
+    participant Safety
+    participant DataSummary
+    participant Communication
+
+    MainWindow->>Safety: "Set interval  for SafetyCheck"
+    Safety->>Safety: "Update interval and timer start"
+    loop every interval
+        Safety->>DataSummary: "Get Temperature"
+        DataSummary-->> Safety: "Return tempereature"
+        alt temperature >= threshold
+            Safety->>MainWindow:"Danger"
+            MainWindow ->> Communication: "Emergency Stop"
+            Communication ->> Communication: "Stop execute"
+            MainWindow ->> Safety: "Timer stop"
+            MainWindow ->> Communication: "Timer stop"
+        end
+    end
+```
+
+#### Temperature checks for droping temperature
+The following is shown sequence diagram of monitoring temperature drop.
+The diagram showcases the steps involved in monitoring the temperature, detecting potential dangers based on threshold and drop count conditions, and taking appropriate actions to respond to those conditions.
+
+```mermaid
+sequenceDiagram
+    participant MainWindow
+    participant Safety
+    participant DataSummary
+    participant Communication
+
+    MainWindow->>Safety: "Set interval  for SafetyCheck"
+    Safety->>Safety: "Update interval and timer start"
+    loop every interval
+        Safety->>DataSummary: "Get Temperature"
+        DataSummary-->> Safety: "Return tempereature"
+        alt temperature is dropped
+           alt Over threshold
+              Safety->> MainWindow:"Danger"
+              MainWindow ->> Communication: "Emergency Stop"
+              Communication ->> Communication: "Stop execute"
+              MainWindow ->> Safety: "Timer stop"
+              MainWindow ->> Communication: "Timer stop"
+           else Drop counnt >= a certain number
+              Safety->> MainWindow:"Danger"
+              MainWindow ->> Communication: "Emergency Stop"
+              Communication ->> Communication: "Stop execute"
+              MainWindow ->> Safety: "Timer stop"
+              MainWindow ->> Communication: "Timer stop"
+           else
+              Safety ->> Safety: {Drop count ++}
+           end
+        end
+    end
+```
+
+### Temperature change check
+#### Brief
 The flowchart begins with a starting point and moves to the next step of getting data. From there, it goes to a decision point to check if a value (referred to as "MV") is higher than a specified threshold. If it is, the flow proceeds to check if there has been a temperature change. If there has been a temperature change, it flows ends. If there hasn't been a temperature change, it triggers an emergency stop action. If the initial value of MV is not higher than the threshold, the flow ends.
 ```mermaid
 flowchart LR
@@ -66,7 +143,7 @@ MVCheck -->|No| e("END")
 TempCheck -->|No, DANGER| quit["Emergency Stop"] --> e
 ```
 
-### TempChangeCheck method
+#### Details
 the flowchart represents a process of gathering temperature data, checking conditions, performing calculations, and emitting safety or danger signals based on the results.
 The process starts at the "START" node.
 Data for SV (Setpoint Value) and temperature is obtained.

@@ -1,0 +1,1 @@
+# Slow Temperature Controle (STC)

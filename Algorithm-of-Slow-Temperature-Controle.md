@@ -1,13 +1,3 @@
-```mermaid
-flowchart TD
-start("start") --> get["get temperature"] --> jdir{"temperature<br> >targetValue2"} -->setSV["set SV to targetValue2"]
---> wait["wait 'targetValue_2_waitTime' min" ] --> get2["get temperature"] --> jtemp{"temperature < targetValue2"}
-jtemp-->|Yes| 
-
-```
-
-
-
 # Summary
 ***
 
@@ -84,4 +74,11 @@ jlast-->|No| get
 
 ## Normal + Fixed Rate mode
 In this mode, targetValue_2 is first set for the set temperature of the first stage. targetValue_2_waitTime is used to retrieve the temperature every specified time to determine if targetValue_2 has been reached. If the temperature is lower than targetValue_2, it will shift to Fixed Rate mode.
+```mermaid
+flowchart TD
+start("start") --> setSV["set SV to targetValue2"]
+--> wait["wait 'targetValue_2_waitTime' min" ] --> get["get temperature"] --> jtemp{"temperature < targetValue2"}
+jtemp-->|Yes| fixedrate[["Fixed rate"]]
+jtemp-->|No| wait
+```
 

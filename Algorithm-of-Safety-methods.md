@@ -55,7 +55,10 @@ sequenceDiagram
 ```
 
 ## Safety
+The Safety class has two main methods, Temperatrure Check and Temperature change check, each of which is designed to call an emergency stop signal when it is determined to be dangerous.
+
 ### Temperature check
+
 #### Brief 
 The Safety class periodically checks the temperature and monitors whether the maximum permissible temperature is exceeded or a temperature drop has occurred. An emergency stop order is issued if the current temperature is above the maximum permitted temperature or if a temperature drop has occurred above a threshold value. Two types of emergency stop orders are issued when the temperature drops: when the difference from the previous temperature measurement exceeds the threshold value and when the temperature drops continuously for a certain number of times (time). An emergency stop is issued when at least one of these conditions is met. The flowchart is shown below.
 ```mermaid
@@ -133,6 +136,7 @@ sequenceDiagram
 ```
 
 ### Temperature change check
+
 #### Brief
 The flowchart begins with a starting point and moves to the next step of getting data. From there, it goes to a decision point to check if a value (referred to as "MV") is higher than a specified threshold. If it is, the flow proceeds to check if there has been a temperature change. If there has been a temperature change, it flows ends. If there hasn't been a temperature change, it triggers an emergency stop action. If the initial value of MV is not higher than the threshold, the flow ends.
 ```mermaid

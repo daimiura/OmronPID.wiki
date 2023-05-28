@@ -1,6 +1,12 @@
 # Summary
+Slow Temperature Controller (STC) has four modes for the temperature to reach the SetValue (SV) gradually.
+|mode id|mode|trigger to change next SV|how to define nextSV|
+|---|---|---|---|
+|1|Stable|Current temperature is within target temperature tolerance|temperature + tempStepSize|
+|2|Fixed Time|After specified time|nextSV + tempStepSize|
+|3|Fixed Rate|After 1 minute|nextSV + tempStepSize|
+|4|Normal + Fixed Rate|later mention|later mention|
 ***
-
 ### explain variables
 #### tempTorr
 > temperature tolerance; the acceptable temperature difference
@@ -10,17 +16,7 @@
 > the next set value for temperature control adjustments
 #### tempStepSize
 > the temperature step size or the incremental/decremental value used to adjust the temperature during the stabilization process
-
 ***
-
-Slow Temperature Controller (STC) has four modes for the temperature to reach the SetValue (SV) gradually.
-|mode id|mode|trigger to change next SV|how to define nextSV|
-|---|---|---|---|
-|1|Stable|Current temperature is within target temperature tolerance|temperature + tempStepSize|
-|2|Fixed Time|After specified time|nextSV + tempStepSize|
-|3|Fixed Rate|After 1 minute|nextSV + tempStepSize|
-|4|Normal + Fixed Rate|later mention|later mention|
-
 
 
 ## Stable mode

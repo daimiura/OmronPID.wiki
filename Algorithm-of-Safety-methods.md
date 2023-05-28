@@ -1,4 +1,3 @@
-# Algorithm of OmronPID
 Here we introduce the OmronPID algorithm: the OmronPID program has Communication, DataSummary and Safety classes for each function. There is also a QCustuomPlot class for plotting graphs and classes for dialogs, and a class for notify. Since these classes are related to the provided and GUI, so they are not described here.
 - **Communication class**
 The Communication class is a data access object with methods to ModBus connection to E5CC and member variables such as temperature, MV, and SV. It has an internal timer and automatically accesses E5CC every 3 seconds to obtain temperature and other information.
@@ -11,8 +10,8 @@ First, the relationship between the Communication and DataSummary classes is int
 
 
 
-## Communication and DataSummary class
-### Seaquence Diagram for Communication and DataSummary
+# Communication and DataSummary class
+## Seaquence Diagram for Communication and DataSummary
 The sequence diagram illustrates the recurring update process performed by an instance of the "Communication" class every 3 seconds. It shows the interaction between the "Communication" and "DataSummary" classes, where the "DataSummary" object requests and receives the updated member variables from the "Communication" object, enabling it to update its own internal state accordingly.
 
 An instance of the "Communication" class updates its member variables in a systematic process that occurs every 3 seconds. This update ensures that the member variables reflect the object's current state.
@@ -35,7 +34,7 @@ sequenceDiagram
         DataSummary->> DataSummary: "Set received data to member variables"
 ```
 
-### Data logging
+## Data logging
 The "DataSummary" logs data at the defined interval and notifies the "MainWindow" about the updates. The "MainWindow" then updates the displayed values and plots based on the new data. The "MainWindow" initiates the process by sending a message to the "DataSummary" to set the interval for data logging. /This message indicates that the "MainWindow" wants to define the time interval for saving data. Upon receiving the message, the "DataSummary" updates the interval and starts the timer. The diagram then enters a loop that repeats every interval. The "DataSummary" saves the data to a DAT file within this loop. This action represents the process of storing data at regular intervals. After saving the data, the "DataSummary" notifies the "MainWindow" about the data update. This notification informs the "MainWindow" that new data has been saved. In response to the notification, the "MainWindow" updates the values to display and plot. The loop repeats, allowing the "DataSummary" to save data at regular intervals and the "MainWindow" to update the display and plots accordingly.
 
 ```mermaid
@@ -54,12 +53,12 @@ sequenceDiagram
    end
 ```
 
-## Safety
+# Safety
 The Safety class has two main methods, Temperatrure Check and Temperature change check, each of which is designed to call an emergency stop signal when it is determined to be dangerous.
 
-### Temperature check
+## Temperature check
 
-#### Brief 
+### Brief 
 The Safety class periodically checks the temperature and monitors whether the maximum permissible temperature is exceeded or a temperature drop has occurred. An emergency stop order is issued if the current temperature is above the maximum permitted temperature or if a temperature drop has occurred above a threshold value. Two types of emergency stop orders are issued when the temperature drops: when the difference from the previous temperature measurement exceeds the threshold value and when the temperature drops continuously for a certain number of times (time). An emergency stop is issued when at least one of these conditions is met. The flowchart is shown below.
 ```mermaid
 flowchart TD
@@ -75,7 +74,7 @@ countCheck-->|No| get
 
 ```
 
-#### Temperature checks for permitted temperature
+### Temperature checks for permitted temperature
 The following diagram showcases the flow of actions involved in the temperature monitoring process and the corresponding responses when a dangerous situation is detected. Note that the member variables of DataSumamry (i.e., temperature in this case) are updated every 3 seconds independently of the Safety interval.
 ```mermaid
 sequenceDiagram
@@ -99,7 +98,7 @@ sequenceDiagram
     end
 ```
 
-#### Temperature checks for droping temperature
+### Temperature checks for droping temperature
 The following is shown sequence diagram of monitoring temperature drop.
 The diagram showcases the steps involved in monitoring the temperature, detecting potential dangers based on threshold and drop count conditions, and taking appropriate actions to respond to those conditions.
 
@@ -135,9 +134,9 @@ sequenceDiagram
     end
 ```
 
-### Temperature change check
+## Temperature change check
 
-#### Brief
+### Brief
 The flowchart begins with a starting point and moves to the next step of getting data. From there, it goes to a decision point to check if a value (referred to as "MV") is higher than a specified threshold. If it is, the flow proceeds to check if there has been a temperature change. If there has been a temperature change, it flows ends. If there hasn't been a temperature change, it triggers an emergency stop action. If the initial value of MV is not higher than the threshold, the flow ends.
 ```mermaid
 flowchart LR
@@ -147,7 +146,7 @@ MVCheck -->|No| e("END")
 TempCheck -->|No, DANGER| quit["Emergency Stop"] --> e
 ```
 
-#### Details
+### Details
 the flowchart represents a process of gathering temperature data, checking conditions, performing calculations, and emitting safety or danger signals based on the results.
 The process starts at the "START" node.
 Data for SV (Setpoint Value) and temperature is obtained.
